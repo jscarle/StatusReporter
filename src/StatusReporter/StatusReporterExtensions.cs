@@ -36,7 +36,9 @@ public static partial class StatusReporterExtensions
     {
         RequestDelegate requestDelegate = GetStatusAsync;
         var endpointBuilder = app.MapGet(pattern, requestDelegate);
+        // API Explorer needs the handler's MethodInfo to discover a RequestDelegate endpoint.
         var routeHandlerBuilder = new RouteHandlerBuilder([endpointBuilder])
+            .WithMetadata(requestDelegate.Method)
             .Produces<ApplicationStatus>((int)HttpStatusCode.OK, "application/json")
             .WithName(nameof(IStatusReporter.GetStatus))
             .WithSummary("Gets the current status of the application.")
