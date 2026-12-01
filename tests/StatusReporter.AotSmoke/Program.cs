@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
 
 namespace StatusReporter.AotSmoke;
 
@@ -13,6 +14,7 @@ internal static class Program
         var cancellationToken = timeout.Token;
         var builder = WebApplication.CreateSlimBuilder();
         builder.Services.AddStatusReporter();
+        builder.Services.AddEndpointsApiExplorer();
 
         await using var app = builder.Build();
         app.MapStatus();
@@ -33,6 +35,18 @@ internal static class Program
             if (!endpoints.Any(endpoint => string.Equals(endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName, "GetStatus", StringComparison.Ordinal))
                 || !endpoints.Any(endpoint => string.Equals(endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName, "InternalStatus", StringComparison.Ordinal)))
                 throw new InvalidOperationException("Default and grouped endpoint name conventions must be preserved.");
+
+            var apiExplorer = app.Services.GetRequiredService<IApiDescriptionGroupCollectionProvider>();
+            var descriptions = apiExplorer.ApiDescriptionGroups.Items.SelectMany(group => group.Items).ToArray();
+            foreach (var path in new[] { "status", "internal/health" })
+            {
+                var operation = descriptions.SingleOrDefault(description => string.Equals(description.RelativePath, path, StringComparison.Ordinal)
+                    && string.Equals(description.HttpMethod, HttpMethods.Get, StringComparison.Ordinal));
+                if (operation is null || !operation.SupportedResponseTypes.Any(response => response.StatusCode == StatusCodes.Status200OK
+                    && response.Type == typeof(ApplicationStatus)
+                    && response.ApiResponseFormats.Any(format => string.Equals(format.MediaType, "application/json", StringComparison.Ordinal))))
+                    throw new InvalidOperationException($"API Explorer must describe GET /{path} with an ApplicationStatus JSON response.");
+            }
 
             var server = app.Services.GetRequiredService<IServer>();
             var address = server.Features.Get<IServerAddressesFeature>()?.Addresses.Single()
