@@ -196,13 +196,3 @@ StatusReporter supports trimming and Native AOT on .NET 8, 9, 10, and 11. The li
 Enable Native AOT publishing in your application with `<PublishAot>true</PublishAot>`. `MapStatus` retains its `RouteHandlerBuilder` return type, so endpoint conventions such as authorization can still be chained.
 
 For a meaningful `BuiltOn` value in native or single-file deployments, provide a parseable `AssemblyMetadataAttribute` named `BuildTimestamp` on your entry assembly. Without it, `BuiltOn` falls back to `DateTimeOffset.MinValue` when the assembly file is unavailable.
-
-## Playground
-
-The repository includes an ASP.NET Core example in `tools/StatusReporter.Playground`. It targets .NET 11 and configures the local time zone:
-
-```shell
-dotnet run --project tools/StatusReporter.Playground
-```
-
-Request `/status` at the address printed when the application starts.

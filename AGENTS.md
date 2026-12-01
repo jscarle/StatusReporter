@@ -31,3 +31,13 @@ A clear release request authorizes this complete workflow:
 10. Monitor the release-triggered `Publish` workflow until the StatusReporter NuGet package is published successfully, fixing in-scope failures when possible.
 
 Do not require separate confirmation for each Git or GitHub step after an unambiguous release command. Report the pull request, merge commit, tag, GitHub release URL, and NuGet publishing result when complete.
+
+## Playground
+
+The repository includes an ASP.NET Core example in `tools/StatusReporter.Playground`. It targets .NET 11 and configures the local time zone:
+
+```shell
+dotnet run --project tools/StatusReporter.Playground
+```
+
+Request `/status` at the address printed when the application starts.
